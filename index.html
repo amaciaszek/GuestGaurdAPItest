@@ -385,6 +385,52 @@
                 </p>
             </div>
 
+            <!-- Troubleshooting -->
+            <div class="alert alert-warning" style="margin-top: 20px;">
+                <h3 style="margin-bottom: 10px;">⚠️ Getting "Failed to fetch" error?</h3>
+                
+                <p><strong>Most Likely Issue: Server-Side CORS Configuration</strong></p>
+                <p style="margin-top: 10px;">If you're on GitHub Pages and have a fresh token but still getting "Failed to fetch", the API server probably needs to be configured to accept requests from your domain.</p>
+                
+                <p style="margin-top: 15px;"><strong>Quick Test:</strong></p>
+                <ol style="margin-left: 20px; margin-top: 5px;">
+                    <li>Click the <strong>"Test API Connection"</strong> button above</li>
+                    <li>Check if CORS headers are present in the log</li>
+                    <li>If missing, that's the problem!</li>
+                </ol>
+                
+                <p style="margin-top: 15px;"><strong>📧 Email Brian:</strong></p>
+                <div style="background: #f5f5f5; padding: 10px; border-radius: 4px; margin-top: 5px; font-family: monospace; font-size: 12px;">
+Hi Brian,<br><br>
+I'm testing the API integration from GitHub Pages but getting CORS errors.<br><br>
+My domain: <span id="current-origin" style="color: #d32f2f;">Loading...</span><br>
+Target API: https://guestguard-platform.vercel.app<br><br>
+Can you add CORS headers to the API endpoints to allow requests from my domain?<br><br>
+The endpoints need these headers:<br>
+- Access-Control-Allow-Origin: <span id="current-origin-2" style="color: #d32f2f;">Loading...</span><br>
+- Access-Control-Allow-Methods: GET, POST, PUT, OPTIONS<br>
+- Access-Control-Allow-Headers: Content-Type, Authorization<br><br>
+Thanks!<br>
+Adam
+                </div>
+                
+                <p style="margin-top: 15px;"><strong>Other Possible Issues:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 5px;">
+                    <li>Token expired (get fresh one from portal)</li>
+                    <li>API endpoint doesn't exist or is down</li>
+                    <li>Network/firewall blocking request</li>
+                </ul>
+            </div>
+            
+            <script>
+                // Auto-fill current origin in troubleshooting section
+                setTimeout(() => {
+                    const origin = window.location.origin;
+                    document.getElementById('current-origin').textContent = origin;
+                    document.getElementById('current-origin-2').textContent = origin;
+                }, 100);
+            </script>
+
             <!-- Status Section -->
             <div class="section">
                 <h2>
@@ -435,6 +481,9 @@
                         </button>
                         <button class="btn-info" onclick="refreshToken()" id="refresh-btn" disabled>
                             <span>🔄</span> Refresh Access Token
+                        </button>
+                        <button class="btn-warning" onclick="testConnection()">
+                            <span>🔌</span> Test API Connection
                         </button>
                     </div>
                 </div>
@@ -690,6 +739,75 @@
             }
         }
 
+        // Test API connection
+        async function testConnection() {
+            log('🔌 Testing API connection...', 'info');
+            log(`Your domain: ${window.location.origin}`, 'info');
+            log(`Target API: ${CONFIG.BASE_URL}`, 'info');
+            log('', 'info');
+            
+            // Test 1: Basic connectivity
+            log('Test 1: Can we reach the domain?', 'info');
+            try {
+                const response = await fetch(CONFIG.BASE_URL, {
+                    method: 'HEAD',
+                    mode: 'no-cors'
+                });
+                log('✅ Domain is reachable', 'success');
+            } catch (error) {
+                log(`❌ Cannot reach domain: ${error.message}`, 'error');
+                return;
+            }
+            
+            // Test 2: CORS preflight
+            log('', 'info');
+            log('Test 2: Does API accept CORS requests from your domain?', 'info');
+            try {
+                const response = await fetch(`${CONFIG.BASE_URL}/api/training-auth`, {
+                    method: 'OPTIONS'
+                });
+                log(`Response status: ${response.status}`, 'info');
+                
+                const corsHeaders = {
+                    'access-control-allow-origin': response.headers.get('access-control-allow-origin'),
+                    'access-control-allow-methods': response.headers.get('access-control-allow-methods'),
+                    'access-control-allow-headers': response.headers.get('access-control-allow-headers')
+                };
+                
+                log('CORS Headers:', 'info');
+                for (let [key, value] of Object.entries(corsHeaders)) {
+                    if (value) {
+                        log(`  ✅ ${key}: ${value}`, 'success');
+                    } else {
+                        log(`  ❌ ${key}: NOT SET`, 'error');
+                    }
+                }
+                
+                if (!corsHeaders['access-control-allow-origin']) {
+                    log('', 'error');
+                    log('🚨 PROBLEM FOUND:', 'error');
+                    log('The API server is NOT configured to accept CORS requests!', 'error');
+                    log('', 'warning');
+                    log('📧 Brian needs to add these CORS headers to the API:', 'warning');
+                    log(`   Access-Control-Allow-Origin: ${window.location.origin}`, 'info');
+                    log(`   Access-Control-Allow-Methods: GET, POST, PUT, OPTIONS`, 'info');
+                    log(`   Access-Control-Allow-Headers: Content-Type, Authorization`, 'info');
+                }
+            } catch (error) {
+                log(`❌ CORS test failed: ${error.message}`, 'error');
+                log('', 'error');
+                log('🚨 This confirms CORS is blocking the request!', 'error');
+                log('Brian needs to configure the API to accept requests from:', 'warning');
+                log(`   ${window.location.origin}`, 'info');
+            }
+            
+            // Test 3: Check browser
+            log('', 'info');
+            log('Test 3: Browser status', 'info');
+            log(`- Online: ${navigator.onLine ? '✅ Yes' : '❌ No'}`, navigator.onLine ? 'success' : 'error');
+            log(`- Browser: ${navigator.userAgent.split(/[()]/)[1] || 'Unknown'}`, 'info');
+        }
+
         // API Functions
         async function exchangeToken() {
             if (!session.tempToken) {
@@ -698,19 +816,46 @@
             }
 
             log('🔄 Exchanging temp_token for access token...', 'info');
+            
+            const apiUrl = `${CONFIG.BASE_URL}/api/training-auth?temp_token=${session.tempToken}`;
+            log(`📡 Calling: ${apiUrl}`, 'info');
+            log(`📡 From page: ${window.location.href}`, 'info');
 
             try {
-                const response = await fetch(
-                    `${CONFIG.BASE_URL}/api/training-auth?temp_token=${session.tempToken}`,
-                    {
-                        method: 'GET',
-                        headers: {
-                            'Accept': 'application/json'
-                        }
-                    }
-                );
+                log('Attempting fetch...', 'info');
+                
+                const response = await fetch(apiUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    },
+                    mode: 'cors', // Explicitly request CORS
+                    credentials: 'omit' // Don't send credentials
+                });
 
-                const data = await response.json();
+                log(`📥 Response received! Status: ${response.status} ${response.statusText}`, 'success');
+                log(`📥 Response headers:`, 'info');
+                for (let [key, value] of response.headers.entries()) {
+                    log(`   ${key}: ${value}`, 'info');
+                }
+
+                const contentType = response.headers.get('content-type');
+                log(`📥 Content-Type: ${contentType}`, 'info');
+
+                let data;
+                if (contentType && contentType.includes('application/json')) {
+                    data = await response.json();
+                } else {
+                    const text = await response.text();
+                    log(`📥 Response body (text): ${text.substring(0, 200)}...`, 'warning');
+                    try {
+                        data = JSON.parse(text);
+                    } catch (e) {
+                        log('❌ Response is not JSON!', 'error');
+                        displayResponse({ error: 'Invalid JSON response', body: text.substring(0, 500) }, false);
+                        return;
+                    }
+                }
 
                 if (response.ok) {
                     session.accessToken = data.access_token;
@@ -726,11 +871,55 @@
                     updateAuthStatus();
                 } else {
                     log(`❌ Token exchange failed: ${data.error || 'Unknown error'}`, 'error');
+                    log(`Response details: ${JSON.stringify(data)}`, 'error');
                     displayResponse(data, false);
                 }
             } catch (error) {
                 log(`❌ Network error: ${error.message}`, 'error');
-                displayResponse({ error: error.message }, false);
+                log(`Error name: ${error.name}`, 'error');
+                log(`Error type: ${error.constructor.name}`, 'error');
+                
+                // Check if it's a CORS error
+                if (error instanceof TypeError && error.message.includes('fetch')) {
+                    log('🚨 This looks like a CORS error from the SERVER side!', 'error');
+                    log('The API server needs to allow requests from your domain:', 'warning');
+                    log(`   ${window.location.origin}`, 'warning');
+                    log('', 'info');
+                    log('📧 EMAIL BRIAN:', 'warning');
+                    log('The API endpoint needs CORS headers to accept requests from:', 'info');
+                    log(`   Origin: ${window.location.origin}`, 'info');
+                    log('', 'info');
+                    log('Or the endpoint might not exist. Testing...', 'info');
+                    
+                    // Try to test if the endpoint exists
+                    testEndpointExists();
+                }
+                
+                log('🔍 Full error details:', 'error');
+                log(JSON.stringify(error, Object.getOwnPropertyNames(error)), 'error');
+                
+                displayResponse({ 
+                    error: error.message,
+                    type: error.name,
+                    origin: window.location.origin,
+                    targetAPI: CONFIG.BASE_URL,
+                    likelyIssue: 'Server-side CORS not configured or endpoint does not exist'
+                }, false);
+            }
+        }
+
+        // Test if the endpoint exists
+        async function testEndpointExists() {
+            log('🔍 Testing if API endpoint exists...', 'info');
+            try {
+                // Try HEAD request to see if endpoint responds at all
+                const testUrl = `${CONFIG.BASE_URL}/api/training-auth`;
+                const response = await fetch(testUrl, {
+                    method: 'OPTIONS', // Try OPTIONS for CORS preflight
+                });
+                log(`Endpoint responded to OPTIONS: ${response.status}`, 'info');
+            } catch (e) {
+                log('Endpoint did not respond to OPTIONS request', 'warning');
             }
         }
 
