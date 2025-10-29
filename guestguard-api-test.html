@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GuestGuard Training API Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-success { background: #4CAF50; }
+        .status-error { background: #f44336; }
+        .status-warning { background: #ff9800; }
+        .status-info { background: #2196F3; }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-item label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .info-item .value {
+            color: #333;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-info {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .log-container {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 8px;
+            border-left: 3px solid transparent;
+        }
+
+        .log-success { 
+            border-left-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .log-error { 
+            border-left-color: #f44336;
+            background: rgba(244, 67, 54, 0.1);
+        }
+
+        .log-info { 
+            border-left-color: #2196F3;
+            background: rgba(33, 150, 243, 0.1);
+        }
+
+        .log-warning { 
+            border-left-color: #ff9800;
+            background: rgba(255, 152, 0, 0.1);
+        }
+
+        .timestamp {
+            color: #888;
+            margin-right: 10px;
+        }
+
+        .json-display {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 10px;
+            max-height: 300px;
+            overflow: auto;
+        }
+
+        .json-display pre {
+            margin: 0;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .test-accounts {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .test-accounts h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .test-accounts code {
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 13px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            border: 1px solid #2196F3;
+            color: #1565c0;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #4CAF50;
+            color: #155724;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-group {
+            margin-top: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .input-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 GuestGuard Training API Test Suite</h1>
+            <p>Test and validate all API endpoints for the training platform integration</p>
+        </header>
+
+        <div class="content">
+            <!-- Test Accounts Info -->
+            <div class="test-accounts">
+                <h3>📋 Test Accounts</h3>
+                <p><strong>Account 1:</strong> <code>tester1@test.com</code> / <code>testeraccountU186</code> (Jane Tester)</p>
+                <p><strong>Account 2:</strong> <code>tester2@test.com</code> / <code>testeraccount87C3</code> (James Tester)</p>
+                <p style="margin-top: 10px; font-size: 13px;">
+                    <strong>Login here:</strong> 
+                    <a href="https://guestguard-platform.vercel.app/login" target="_blank">
+                        https://guestguard-platform.vercel.app/login
+                    </a>
+                </p>
+                <p style="margin-top: 10px; font-size: 13px; color: #666;">
+                    After logging in, click <strong>"Inspector Training"</strong> button and you'll be redirected with a temp_token.
+                </p>
+            </div>
+
+            <!-- Manual Token Input -->
+            <div class="section" style="background: #e3f2fd;">
+                <h2>
+                    <span class="status-indicator status-info"></span>
+                    🔗 Or Paste Your Redirect URL Here
+                </h2>
+                <p style="margin-bottom: 15px; color: #666;">
+                    If you were redirected from the portal, paste the full URL here to extract the temp_token:
+                </p>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input 
+                        type="text" 
+                        id="url-input" 
+                        placeholder="https://amaciaszek.github.io/GuestGaurd_Training_Test/?temp_token=abc123..."
+                        style="flex: 1; padding: 12px; border: 2px solid #2196F3; border-radius: 6px; font-size: 14px; font-family: monospace;"
+                        onkeypress="if(event.key === 'Enter') loadTokenFromURL()"
+                    />
+                    <button class="btn-primary" onclick="loadTokenFromURL()" style="white-space: nowrap;">
+                        <span>🔓</span> Load Token
+                    </button>
+                </div>
+                <p style="margin-top: 10px; font-size: 12px; color: #666;">
+                    💡 Example: <code>https://your-site.com/?temp_token=0f353770-b0fe-467c-b155-4d3173b5f6a9</code>
+                </p>
+            </div>
+
+            <!-- Status Section -->
+            <div class="section">
+                <h2>
+                    <span class="status-indicator" id="auth-status"></span>
+                    Authentication Status
+                </h2>
+                <div id="not-authenticated" class="alert alert-warning">
+                    <strong>⚠️ Not Authenticated</strong>
+                    <p style="margin-top: 10px;">
+                        Please log in to the portal and click "Inspector Training" to be redirected here with a temp_token.
+                        Or manually add <code>?temp_token=YOUR_TOKEN</code> to the URL.
+                    </p>
+                </div>
+                <div id="authenticated" class="hidden">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>User ID</label>
+                            <div class="value" id="user-id">-</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Email</label>
+                            <div class="value" id="user-email">-</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Access Token</label>
+                            <div class="value" id="access-token-display" style="max-width: 250px; overflow: hidden; text-overflow: ellipsis;">-</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Token Expires At</label>
+                            <div class="value" id="token-expires">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Testing Section -->
+            <div class="section">
+                <h2>
+                    <span class="status-indicator status-info"></span>
+                    API Endpoint Testing
+                </h2>
+                
+                <div style="margin-bottom: 20px;">
+                    <strong>Step 1: Authentication</strong>
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="exchangeToken()">
+                            <span>🔑</span> Exchange Temp Token
+                        </button>
+                        <button class="btn-info" onclick="refreshToken()" id="refresh-btn" disabled>
+                            <span>🔄</span> Refresh Access Token
+                        </button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <strong>Step 2: Load Profile & Progress</strong>
+                    <div class="button-group">
+                        <button class="btn-success" onclick="getTrainingProgress()" id="get-progress-btn" disabled>
+                            <span>📚</span> Get Training Progress
+                        </button>
+                        <button class="btn-info" onclick="getInspectorStatus()" id="get-status-btn" disabled>
+                            <span>🎖️</span> Get Inspector Status
+                        </button>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <strong>Step 3: Update Progress</strong>
+                    <div class="input-group">
+                        <label>Training Progress JSON:</label>
+                        <textarea id="progress-json" placeholder='{"module_1": {"completed": true, "progress": 100}}'></textarea>
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-warning" onclick="updateTrainingProgress()" id="post-progress-btn" disabled>
+                            <span>➕</span> POST Training Progress
+                        </button>
+                        <button class="btn-warning" onclick="overwriteTrainingProgress()" id="put-progress-btn" disabled>
+                            <span>🔄</span> PUT Training Progress (Overwrite)
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <strong>Step 4: Certification</strong>
+                    <div class="button-group">
+                        <button class="btn-success" onclick="grantCertification()" id="grant-cert-btn" disabled>
+                            <span>✅</span> Grant Certification
+                        </button>
+                        <button class="btn-danger" onclick="revokeCertification()" id="revoke-cert-btn" disabled>
+                            <span>❌</span> Revoke Certification
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Response Display -->
+            <div class="section">
+                <h2>
+                    <span class="status-indicator status-success"></span>
+                    Latest API Response
+                </h2>
+                <div id="response-display" class="json-display">
+                    <pre>No response yet. Try an API call above!</pre>
+                </div>
+            </div>
+
+            <!-- Activity Log -->
+            <div class="section">
+                <h2>
+                    <span class="status-indicator status-info"></span>
+                    Activity Log
+                </h2>
+                <div class="log-container" id="activity-log">
+                    <div class="log-entry log-info">
+                        <span class="timestamp">[Ready]</span>
+                        Test suite loaded. Waiting for authentication...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            BASE_URL: 'https://guestguard-platform.vercel.app',
+            SUPABASE_URL: 'https://uwbwaujbvqctmcpgqhds.supabase.co',
+            SUPABASE_ANON_KEY: 'sb_publishable_4thWdEYtuLNTZ0R0F9Bw1w_tzYEyH9R'
+        };
+
+        // Session storage
+        let session = {
+            tempToken: null,
+            accessToken: null,
+            refreshToken: null,
+            userId: null,
+            email: null,
+            expiresAt: null
+        };
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            log('Page loaded, checking for temp_token in URL...', 'info');
+            
+            // Check for temp_token in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const tempToken = urlParams.get('temp_token');
+            
+            if (tempToken) {
+                session.tempToken = tempToken;
+                
+                // Auto-fill the URL input box with current URL
+                document.getElementById('url-input').value = window.location.href;
+                
+                log(`Found temp_token in URL: ${tempToken.substring(0, 20)}...`, 'success');
+                updateAuthStatus();
+                
+                // Auto-exchange token
+                setTimeout(() => {
+                    log('Auto-exchanging temp_token for access token...', 'info');
+                    exchangeToken();
+                }, 500);
+            } else {
+                log('No temp_token found in URL. Please log in via portal or paste your redirect URL.', 'warning');
+            }
+
+            // Set default progress JSON
+            document.getElementById('progress-json').value = JSON.stringify({
+                "module_1": {
+                    "completed": true,
+                    "progress": 100,
+                    "completed_at": new Date().toISOString(),
+                    "chapters": {
+                        "chapter_1": { "completed": true, "score": 95 },
+                        "chapter_2": { "completed": true, "score": 88 }
+                    }
+                },
+                "module_2": {
+                    "completed": false,
+                    "progress": 30,
+                    "chapters": {
+                        "chapter_1": { "completed": true, "score": 92 }
+                    }
+                }
+            }, null, 2);
+        });
+
+        // Logging function
+        function log(message, type = 'info') {
+            const logContainer = document.getElementById('activity-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.innerHTML = `<span class="timestamp">[${timestamp}]</span>${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        // Display response
+        function displayResponse(data, success = true) {
+            const display = document.getElementById('response-display');
+            display.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            
+            if (success) {
+                display.style.borderLeft = '4px solid #4CAF50';
+            } else {
+                display.style.borderLeft = '4px solid #f44336';
+            }
+        }
+
+        // Update authentication status
+        function updateAuthStatus() {
+            const authStatus = document.getElementById('auth-status');
+            const notAuth = document.getElementById('not-authenticated');
+            const authenticated = document.getElementById('authenticated');
+            
+            if (session.accessToken) {
+                authStatus.className = 'status-indicator status-success';
+                notAuth.classList.add('hidden');
+                authenticated.classList.remove('hidden');
+                
+                document.getElementById('user-id').textContent = session.userId || '-';
+                document.getElementById('user-email').textContent = session.email || '-';
+                document.getElementById('access-token-display').textContent = 
+                    session.accessToken ? session.accessToken.substring(0, 30) + '...' : '-';
+                document.getElementById('token-expires').textContent = 
+                    session.expiresAt ? new Date(session.expiresAt).toLocaleString() : '-';
+                
+                // Enable buttons
+                enableButtons(true);
+            } else if (session.tempToken) {
+                authStatus.className = 'status-indicator status-warning';
+            } else {
+                authStatus.className = 'status-indicator status-error';
+            }
+        }
+
+        // Enable/disable buttons
+        function enableButtons(enabled) {
+            document.getElementById('refresh-btn').disabled = !enabled;
+            document.getElementById('get-progress-btn').disabled = !enabled;
+            document.getElementById('get-status-btn').disabled = !enabled;
+            document.getElementById('post-progress-btn').disabled = !enabled;
+            document.getElementById('put-progress-btn').disabled = !enabled;
+            document.getElementById('grant-cert-btn').disabled = !enabled;
+            document.getElementById('revoke-cert-btn').disabled = !enabled;
+        }
+
+        // Load token from pasted URL
+        function loadTokenFromURL() {
+            const urlInput = document.getElementById('url-input');
+            const pastedURL = urlInput.value.trim();
+            
+            if (!pastedURL) {
+                log('❌ Please paste a URL in the text box', 'error');
+                return;
+            }
+            
+            try {
+                // Parse the URL to extract temp_token
+                const url = new URL(pastedURL);
+                const tempToken = url.searchParams.get('temp_token');
+                
+                if (!tempToken) {
+                    log('❌ No temp_token found in the pasted URL', 'error');
+                    log('Make sure the URL contains ?temp_token=...', 'warning');
+                    return;
+                }
+                
+                // Set the token in session
+                session.tempToken = tempToken;
+                log(`✅ Found temp_token: ${tempToken.substring(0, 20)}...`, 'success');
+                updateAuthStatus();
+                
+                // Automatically exchange the token
+                log('🔄 Auto-exchanging token...', 'info');
+                setTimeout(() => {
+                    exchangeToken();
+                }, 500);
+                
+            } catch (error) {
+                log(`❌ Invalid URL format: ${error.message}`, 'error');
+                log('Please paste a complete URL like: https://example.com/?temp_token=abc123', 'warning');
+            }
+        }
+
+        // Add spinner to button
+        function addSpinner(buttonId) {
+            const btn = document.getElementById(buttonId);
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner"></span>' + btn.innerHTML;
+            }
+        }
+
+        // Remove spinner from button
+        function removeSpinner(buttonId) {
+            const btn = document.getElementById(buttonId);
+            if (btn) {
+                btn.disabled = false;
+                const spinner = btn.querySelector('.spinner');
+                if (spinner) spinner.remove();
+            }
+        }
+
+        // API Functions
+        async function exchangeToken() {
+            if (!session.tempToken) {
+                log('❌ No temp_token available. Add ?temp_token=YOUR_TOKEN to URL.', 'error');
+                return;
+            }
+
+            log('🔄 Exchanging temp_token for access token...', 'info');
+
+            try {
+                const response = await fetch(
+                    `${CONFIG.BASE_URL}/api/training-auth?temp_token=${session.tempToken}`,
+                    {
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    session.accessToken = data.access_token;
+                    session.refreshToken = data.refresh_token;
+                    session.userId = data.user?.id;
+                    session.email = data.user?.email;
+                    session.expiresAt = Date.now() + (data.expires_in * 1000);
+
+                    log('✅ Successfully exchanged token and authenticated!', 'success');
+                    log(`User: ${session.email} (${session.userId})`, 'success');
+                    
+                    displayResponse(data, true);
+                    updateAuthStatus();
+                } else {
+                    log(`❌ Token exchange failed: ${data.error || 'Unknown error'}`, 'error');
+                    displayResponse(data, false);
+                }
+            } catch (error) {
+                log(`❌ Network error: ${error.message}`, 'error');
+                displayResponse({ error: error.message }, false);
+            }
+        }
+
+        async function refreshToken() {
+            if (!session.refreshToken) {
+                log('❌ No refresh token available', 'error');
+                return;
+            }
+
+            log('🔄 Refreshing access token...', 'info');
+
+            try {
+                const response = await fetch(
+                    `${CONFIG.SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'apikey': CONFIG.SUPABASE_ANON_KEY
+                        },
+                        body: JSON.stringify({
+                            refresh_token: session.refreshToken
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    session.accessToken = data.access_token;
+                    session.refreshToken = data.refresh_token;
+                    session.expiresAt = Date.now() + (data.expires_in * 1000);
+
+                    log('✅ Access token refreshed successfully!', 'success');
+                    displayResponse(data, true);
+                    updateAuthStatus();
+                } else {
+                    log(`❌ Token refresh failed: ${data.error || 'Unknown error'}`, 'error');
+                    displayResponse(data, false);
+                }
+            } catch (error) {
+                log(`❌ Network error: ${error.message}`, 'error');
+                displayResponse({ error: error.message }, false);
+            }
+        }
+
+        async function getTrainingProgress() {
+            if (!session.accessToken) {
+                log('❌ Please authenticate first', 'error');
+                return;
+            }
+
+            log('📚 Fetching training progress...', 'info');
+
+            try {
+                const response = await fetch(
+                    `${CONFIG.BASE_URL}/api/training-progress`,
+                    {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${session.accessToken}`,
+                            'Accept': 'application/json'
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    log('✅ Training progress retrieved successfully!', 'success');
+                    displayResponse(data, true);
+                } else {
+                    log(`❌ Failed to get progress: ${data.error || 'Unknown error'}`, 'error');
+                    displayResponse(data, false);
+                }
+            } catch (error) {
+                log(`❌ Network error: ${error.message}`, 'error');
+                displayResponse({ error: error.message }, false);
+            }
+        }
+
+        async function updateTrainingProgress() {
+            if (!session.accessToken) {
+                log('❌ Please authenticate first', 'error');
+                return;
+            }
+
+            const progressJson = document.getElementById('progress-json').value;
+            let progressData;
+
+            try {
+                progressData = JSON.parse(progressJson);
+            } catch (error) {
+                log('❌ Invalid JSON in progress field', 'error');
+                return;
+            }
+
+            log('➕ Posting training progress update...', 'info');
+
+            try {
+                const response = await fetch(
+                    `${CONFIG.BASE_URL}/api/training-progress`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${session.accessToken}`,
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            training_progress: progressData
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    log('✅ Training progress updated (POST) successfully!', 'success');
+                    displayResponse(data, true);
+                } else {
+                    log(`❌ Failed to update progress: ${data.error || 'Unknown error'}`, 'error');
+                    displayResponse(data, false);
+                }
+            } catch (error) {
+                log(`❌ Network error: ${error.message}`, 'error');
+                displayResponse({ error: error.message }, false);
+            }
+        }
+
+        async function overwriteTrainingProgress() {
+            if (!session.accessToken) {
+                log('❌ Please authenticate first', 'error');
+                return;
+            }
+
+            const progressJson = document.getElementById('progress-json').value;
+            let progressData;
+
+            try {
+                progressData = JSON.parse(progressJson);
+            } catch (error) {
+                log('❌ Invalid JSON in progress field', 'error');
+                return;
+            }
+
+            log('🔄 Overwriting training progress (PUT)...', 'info');
+
+            try {
+                const response = await fetch(
+                    `${CONFIG.BASE_URL}/api/training-progress`,
+                    {
+                        method: 'PUT',
+                        headers: {
+                            'Authorization': `Bearer ${session.accessToken}`,
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            training_progress: progressData
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    log('✅ Training progress overwritten (PUT) successfully!', 'success');
+                    displayResponse(data, true);
+                } else {
+                    log(`❌ Failed to overwrite progress: ${data.error || 'Unknown error'}`, 'error');
+                    displayResponse(data, false);
+                }
+            } catch (error) {
+                log(`❌ Network error: ${error.message}`, 'error');
+                displayResponse({ error: error.message }, false);
+            }
+        }
+
+        async function getInspectorStatus() {
+            if (!session.accessToken) {
+                log('❌ Please authenticate first', 'error');
+                return;
+            }
+
+            log('🎖️ Fetching inspector status...', 'info');
+
+            try {
+                const response = await fetch(
+                    `${CONFIG.BASE_URL}/api/inspector-status`,
+                    {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${session.accessToken}`,
+                            'Accept': 'application/json'
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    log(`✅ Inspector status: ${data.is_inspector ? 'CERTIFIED ✓' : 'NOT CERTIFIED'}`, 'success');
+                    displayResponse(data, true);
+                } else {
+                    log(`❌ Failed to get status: ${data.error || 'Unknown error'}`, 'error');
+                    displayResponse(data, false);
+                }
+            } catch (error) {
+                log(`❌ Network error: ${error.message}`, 'error');
+                displayResponse({ error: error.message }, false);
+            }
+        }
+
+        async function grantCertification() {
+            if (!session.accessToken) {
+                log('❌ Please authenticate first', 'error');
+                return;
+            }
+
+            log('✅ Granting inspector certification...', 'info');
+
+            try {
+                const response = await fetch(
+                    `${CONFIG.BASE_URL}/api/inspector-status`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${session.accessToken}`,
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            is_inspector: true
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    log('✅ Inspector certification GRANTED successfully! 🎉', 'success');
+                    displayResponse(data, true);
+                } else {
+                    log(`❌ Failed to grant certification: ${data.error || 'Unknown error'}`, 'error');
+                    displayResponse(data, false);
+                }
+            } catch (error) {
+                log(`❌ Network error: ${error.message}`, 'error');
+                displayResponse({ error: error.message }, false);
+            }
+        }
+
+        async function revokeCertification() {
+            if (!session.accessToken) {
+                log('❌ Please authenticate first', 'error');
+                return;
+            }
+
+            if (!confirm('Are you sure you want to revoke certification?')) {
+                return;
+            }
+
+            log('❌ Revoking inspector certification...', 'warning');
+
+            try {
+                const response = await fetch(
+                    `${CONFIG.BASE_URL}/api/inspector-status`,
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${session.accessToken}`,
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            is_inspector: false
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    log('✅ Inspector certification REVOKED successfully', 'warning');
+                    displayResponse(data, true);
+                } else {
+                    log(`❌ Failed to revoke certification: ${data.error || 'Unknown error'}`, 'error');
+                    displayResponse(data, false);
+                }
+            } catch (error) {
+                log(`❌ Network error: ${error.message}`, 'error');
+                displayResponse({ error: error.message }, false);
+            }
+        }
+
+        // Auto-refresh token before expiration
+        setInterval(() => {
+            if (session.accessToken && session.expiresAt) {
+                const timeUntilExpiry = session.expiresAt - Date.now();
+                const fiveMinutes = 5 * 60 * 1000;
+                
+                if (timeUntilExpiry < fiveMinutes && timeUntilExpiry > 0) {
+                    log('⚠️ Token expiring soon, auto-refreshing...', 'warning');
+                    refreshToken();
+                }
+            }
+        }, 60000); // Check every minute
+    </script>
+</body>
+</html>
